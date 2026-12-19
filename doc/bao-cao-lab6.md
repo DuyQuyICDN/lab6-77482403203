@@ -4,11 +4,12 @@ Họ tên: Nguyễn Duy Quý  MSSV: 77482403203
 
 ## Buoc 1 - Tong hop nhanh bang Yosys
 
-- Thong bao loi/canh bao cua Yosys truoc khi sua:
-- Dong RTL sai va cach sua:
-- Vi sao smoke test va tb_mul16 van PASS voi ban loi:
-- Sau khi sua - tong so cell (Number of cells):
-- Sau khi sua - so flip-flop ($_DFF_...) / so latch ($_DLATCH_...):
+- Trước khi sửa, Yosys báo `Latch inferred for signal ... tong` ở khối `always_comb` bắt đầu tại dòng 50.
+- Dòng 51 bỏ qua phép gán khi `mplier[0] = 0`, nên `tong` phải giữ giá trị cũ. Bản sửa luôn gán `tong = acc + mcand;`.
+- Hai testbench vẫn PASS trên RTL gốc vì `acc` chỉ đọc `tong` khi `mplier[0] = 1`, đúng lúc `tong` đã được tính.
+- Sau khi sửa, Yosys tổng hợp được 299 cell generic, gồm 87 flip-flop và 0 latch.
+- Theo RTL, datapath có 84 bit thanh ghi và FSM có 2 bit, tổng cộng 86 bit. Yosys mã hóa FSM thành 3 bit one-hot, nên kết quả tổng hợp là 87 flip-flop.
+- Kiểm tra lại bằng Verilator 5.055: lint RTL sạch, smoke test PASS 206/206 và testbench đầy đủ PASS 308/308.
 
 ## Buoc 3 - Chay flow
 
